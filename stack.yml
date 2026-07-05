@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  app:
+    image: mission-control:latest
+    hostname: mc
+    networks:
+      - traefik-public
+      - h7net
+    environment:
+      - PGHOST=postgres-global
+      - PGPASSWORD=h7globalPg2026!
+      - PGDATABASE=mc_dashboard
+      - PGUSER=h7admin
+      - JWT_SECRET=Wk/vmsPzKAu/xbnV9i/Yd0F2UENDdThBmnIzdxOFv4c=
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - /home/h7solucoes/.hermes/profiles:/root/.hermes/profiles:ro
+      - /home/h7solucoes/.hermes/gateway_state.json:/root/.hermes/gateway_state.json:ro
+    deploy:
+      mode: replicated
+      replicas: 1
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.mc.rule=Host(`mc.s37.h7apps.com.br`)
+        - traefik.http.routers.mc.entrypoints=websecure
+        - traefik.http.routers.mc.tls.certresolver=letsencrypt
+        - traefik.http.services.mc.loadbalancer.server.port=3001
+        - traefik.docker.network=traefik-public
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+
+networks:
+  h7net:
+    external: true
+  traefik-public:
+    external: true
